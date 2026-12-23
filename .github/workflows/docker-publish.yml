@@ -1,3 +1,4 @@
+
 name: Build and publish Docker image
 
 on:
@@ -11,8 +12,11 @@ permissions:
   contents: read
 
 jobs:
+
+  # JOB 1: Build and push Docker image
   docker:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -24,7 +28,7 @@ jobs:
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.spking }}
-          password: ${{ secrets.dckr_pat_rhkmkr16C55nzd3mkZ_WkZ3CBxs }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push image
         uses: docker/build-push-action@v6
@@ -34,3 +38,37 @@ jobs:
           tags: |
             ${{ secrets.spking }}/morrow-storefront:latest
             ${{ secrets.spking }}/morrow-storefront:${{ github.ref_name }}
+            ${{ secrets.spking }}/morrow-storefront:${{ github.sha }}
+
+  # JOB 2: Deploy application to Kubernetes
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check Kubernetes connection
+        run: |
+          kubectl get nodes
+
+      - name: Apply Kubernetes Deployment
+        run: |
+          kubectl apply -f k8s/deployment.yaml
+
+      - name: Apply Kubernetes Service
+        run: |
+          kubectl apply -f k8s/service.yaml
+
+      - name: Update application image
+        run: |
+          kubectl set image deployment/morrow-storefront \
+            morrow-storefront=${{ secrets.spking }}/morrow-storefront:${{ github.sha }}
+
+      - name: Verify deployment
+        run: |
+          kubectl rollout status deployment/morrow-storefront
+          kubectl get pods
+          kubectl get services
