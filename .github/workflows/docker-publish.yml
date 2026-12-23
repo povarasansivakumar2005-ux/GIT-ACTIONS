@@ -24,7 +24,7 @@ jobs:
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.spking }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          password: ${{ secrets.dckr_pat_rhkmkr16C55nzd3mkZ_WkZ3CBxs }}
 
       - name: Build and push image
         uses: docker/build-push-action@v6
@@ -32,5 +32,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/morrow-storefront:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/morrow-storefront:${{ github.ref_name }}
+            ${{ secrets.spking }}/morrow-storefront:latest
+            ${{ secrets.spking }}/morrow-storefront:${{ github.ref_name }}
