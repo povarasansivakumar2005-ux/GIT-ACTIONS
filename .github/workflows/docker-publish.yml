@@ -56,11 +56,11 @@ jobs:
 
       - name: Apply Kubernetes Deployment
         run: |
-          kubectl apply -f k8s/deployment.yaml
+          kubectl apply -f deployment.yaml
 
       - name: Apply Kubernetes Service
         run: |
-          kubectl apply -f k8s/service.yaml
+          kubectl apply -f service.yaml
 
       - name: Update application image
         run: |
